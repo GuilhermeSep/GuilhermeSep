@@ -373,9 +373,10 @@ grant select on public.profiles to authenticated;
 grant update (name) on public.profiles to authenticated;   -- role e email nunca
 grant select on public.bookings to authenticated;
 
+-- day_hours fica privada: só as outras funções a usam por dentro.
+-- As demais são RPCs intencionais; cada uma confere quem está chamando.
 revoke execute on all functions in schema public from public, anon, authenticated;
 grant execute on function public.is_barber()                          to anon, authenticated;
-grant execute on function public.day_hours(date)                      to anon, authenticated;
 grant execute on function public.get_available_slots(date, uuid)      to anon, authenticated;
 grant execute on function public.request_booking(uuid, timestamptz)   to authenticated;
 grant execute on function public.cancel_my_booking(uuid)              to authenticated;
