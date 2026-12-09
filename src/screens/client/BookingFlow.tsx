@@ -6,13 +6,14 @@ import { api } from '../../lib/api'
 import { duration, price } from '../../lib/format'
 import { errorText } from '../../lib/supabase'
 import { addDays, dayNum, fullDate, hourOf, hoursFor, shortWeekday, timeOf, todaySP } from '../../lib/time'
-import type { Booking, DayOverride, Service, WeeklyHour } from '../../lib/types'
+import type { Booking, DayOverride, Service, WaitEntry, WeeklyHour } from '../../lib/types'
 import { Ticket } from './Ticket'
 
 const DAYS_AHEAD = 21
 
-export function BookingFlow({ service, weekly, overrides, onClose, onBooked, shopWhatsapp }: {
+export function BookingFlow({ service, weekly, overrides, onClose, onBooked, shopWhatsapp, initialDay, initialSlot, waitlist, onWaitChanged }: {
   service: Service; weekly: WeeklyHour[]; overrides: DayOverride[]
+  initialDay?: string; initialSlot?: string; waitlist: WaitEntry[]; onWaitChanged: () => void
   onClose: () => void; onBooked: (b: Booking, from: DOMRect) => void; shopWhatsapp: string | null
 }) {
   const days = useMemo(() => {
@@ -20,7 +21,7 @@ export function BookingFlow({ service, weekly, overrides, onClose, onBooked, sho
     return Array.from({ length: DAYS_AHEAD }, (_, i) => addDays(t, i)).map((d) => ({ day: d, hours: hoursFor(d, weekly, overrides) }))
   }, [weekly, overrides])
 
-  const [day, setDay] = useState(() => days.find((d) => d.hours)?.day ?? days[0].day)
+  const [day, setDay] = useState(() => initialDay ?? days.find((d) => d.hours)?.day ?? days[0].day)
   const [slots, setSlots] = useState<string[] | null>(null)
   const [chosen, setChosen] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -28,6 +29,14 @@ export function BookingFlow({ service, weekly, overrides, onClose, onBooked, sho
   const [done, setDone] = useState<Booking | null>(null)
   const cache = useRef(new Map<string, string[]>())
   const ctaRef = useRef<HTMLButtonElement>(null)
+
+  const preset = useRef(initialSlot)
+  const [joining, setJoining] = useState(false)
+  const inWait = waitlist.find((w) => w.day === day)
+  async function joinWait() {
+    setJoining(true); setErr('')
+    try { await api.joinWaitlist(day, service.id); onWaitChanged() } catch (e) { setErr(errorText(e)) } finally { setJoining(false) }
+  }
 
   const load = async (d: string, force = false) => {
     setChosen(null); setErr('')
@@ -37,6 +46,7 @@ export function BookingFlow({ service, weekly, overrides, onClose, onBooked, sho
       const list = await api.slots(d, service.id)
       cache.current.set(d, list)
       setSlots((cur) => (d === dayRef.current ? list : cur))
+      if (preset.current && list.includes(preset.current) && d === dayRef.current) { setChosen(preset.current); preset.current = undefined }
     } catch (e) { setErr(errorText(e)); setSlots([]) }
   }
   const dayRef = useRef(day)
@@ -109,7 +119,19 @@ export function BookingFlow({ service, weekly, overrides, onClose, onBooked, sho
               {slots === null ? (
                 <div className="slots__skeleton">{Array.from({ length: 8 }, (_, i) => <span key={i} style={{ animationDelay: `${i * 60}ms` }} />)}</div>
               ) : groups.length === 0 ? (
-                <p className="empty">{sel?.hours ? 'Esse dia já está cheio. Tente outro dia.' : 'A barbearia não abre nesse dia.'}</p>
+                sel?.hours ? (
+                  <div className="full-day">
+                    <p>Esse dia está cheio.</p>
+                    {inWait ? (
+                      <p className="muted small">Você está na lista de espera. Se alguém desmarcar, você é avisado.</p>
+                    ) : (
+                      <>
+                        <p className="muted small">Entre na lista de espera e seja avisado se um horário vagar.</p>
+                        <Press variant="white" disabled={joining} onClick={joinWait}>{joining ? 'Entrando…' : 'Me avise se vagar'}</Press>
+                      </>
+                    )}
+                  </div>
+                ) : <p className="empty">A barbearia não abre nesse dia.</p>
               ) : (
                 groups.map((g, gi) => (
                   <section key={g.label + day} className="slots__group">

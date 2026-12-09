@@ -6,9 +6,13 @@ import { api } from '../../lib/api'
 import { price } from '../../lib/format'
 import { errorText } from '../../lib/supabase'
 import { dayOf, fullDate, timeOf } from '../../lib/time'
-import type { Booking } from '../../lib/types'
+import type { Booking, Service, WaitEntry } from '../../lib/types'
 
-export function MyBookings({ list, onChanged, onBook }: { list: Booking[] | undefined; onChanged: () => void; onBook: () => void }) {
+export function MyBookings({ list, onChanged, onBook, wait, services, onWaitChanged }: {
+  list: Booking[] | undefined; onChanged: () => void; onBook: () => void
+  wait: WaitEntry[] | undefined; services: Service[] | undefined; onWaitChanged: () => void
+}) {
+  const toast = useToast()
   const now = Date.now()
   const upcoming = (list ?? []).filter((b) => new Date(b.starts_at).getTime() > now && (b.status === 'pending' || b.status === 'confirmed'))
     .sort((a, b) => a.starts_at.localeCompare(b.starts_at))
@@ -28,11 +32,28 @@ export function MyBookings({ list, onChanged, onBook }: { list: Booking[] | unde
           {upcoming.map((b) => <Row key={b.id} b={b} onChanged={onChanged} />)}
         </AnimatePresence>
       </ul>
+      {wait && wait.length > 0 && (
+        <>
+          <h2 className="section-title">Lista de espera</h2>
+          <ul className="blist">
+            {wait.map((w) => (
+              <li key={w.id} className="orow glass">
+                <div>
+                  <p>{fullDate(w.day)}</p>
+                  <p className="muted small">{services?.find((s) => s.id === w.service_id)?.name ?? 'Serviço'}. Avisamos se vagar.</p>
+                </div>
+                <button className="link small" onClick={() => api.leaveWaitlist(w.id).then(onWaitChanged).catch((e) => toast(errorText(e), 'error'))}>Sair</button>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
       {past.length > 0 && (
         <>
           <h2 className="section-title">Anteriores</h2>
           <ul className="blist blist--past">
-            {past.slice(0, 15).map((b) => (
+            {past.slice(0, 8).map((b) => (
               <li key={b.id} className="brow">
                 <div><p>{b.service_name}</p><p className="muted">{fullDate(dayOf(b.starts_at))}, {timeOf(b.starts_at)}</p></div>
                 <StatusPill status={b.status} />

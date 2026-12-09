@@ -166,3 +166,59 @@ do $$ begin
   assert (select about from public.shop_settings) = 'Texto', 'cliente não edita o sobre';
 end $$;
 \echo 'TESTES INSTITUCIONAIS PASSARAM'
+
+-- ---- novas funções ----
+do $$
+declare ok boolean; v_svc uuid;
+begin
+  select id into v_svc from public.services where name = 'Corte';
+  -- telefone e lembrete: o próprio cliente edita
+  update public.profiles set phone = '+5511988887777', reminders = false where id = auth.uid();
+  assert (select phone from public.profiles where id = auth.uid()) = '+5511988887777', 'cliente salva telefone';
+
+  -- lista de espera
+  insert into public.waitlist (day, service_id) values ((select day from t), v_svc);
+  assert (select count(*) from public.waitlist) = 1, 'entrou na lista de espera';
+  begin
+    insert into public.waitlist (client_id, day, service_id) values ('00000000-0000-0000-0000-00000000000b', (select day from t) + 1, v_svc);
+    ok := false;
+  exception when insufficient_privilege then ok := true; end;
+  assert ok, 'não coloca outra pessoa na lista';
+  begin
+    insert into public.waitlist (day, service_id) values (current_date - 3, v_svc);
+    ok := false;
+  exception when insufficient_privilege then ok := true; end;
+  assert ok, 'não entra na lista de dia passado';
+
+  -- galeria só barbeiro
+  begin
+    insert into public.gallery (path) values ('x.jpg'); ok := false;
+  exception when insufficient_privilege then ok := true; end;
+  assert ok, 'cliente não envia foto';
+
+  -- lembretes: cliente não marca como enviado
+  begin
+    update public.bookings set reminded_24h = true; ok := false;
+  exception when insufficient_privilege then ok := true; end;
+  assert ok, 'cliente não mexe nos lembretes';
+end $$;
+
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+do $$ begin
+  assert (select count(*) from public.waitlist) = 0, 'Bruno não vê a lista da Ana';
+end $$;
+
+set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000ff';
+do $$ begin
+  insert into public.gallery (path, caption) values ('cortes/1.jpg', 'Degradê');
+  assert (select count(*) from public.gallery) = 1, 'barbeiro envia foto';
+  assert (select count(*) from public.waitlist) = 1, 'barbeiro vê a lista de espera';
+end $$;
+
+reset role;
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-0000000000cc', 'g@x.com', '{"full_name":"Gabriel Google"}');
+do $$ begin
+  assert (select name from public.profiles where id = '00000000-0000-0000-0000-0000000000cc') = 'Gabriel Google', 'nome do Google';
+end $$;
+\echo 'TESTES DAS NOVAS FUNÇÕES PASSARAM'

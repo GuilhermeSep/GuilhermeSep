@@ -26,29 +26,56 @@ function seed() {
     ['Sobrancelha', 'Limpeza na navalha.', 15, 1500],
   ].map(([name, description, duration_min, price_cents], i) => ({ id: 'svc' + i, name, description, duration_min, price_cents, active: true, sort: i + 1 }))
   const weekly = [0, 1, 2, 3, 4, 5, 6].map((w) => ({ weekday: w, is_open: w >= 2, open_time: '10:00:00', close_time: '18:00:00' }))
-  const profiles: Row[] = [
-    { id: 'barber', name: 'Felipe', email: 'barbeiro@felipex.app', role: 'barber' },
-    { id: 'c-rafael', name: 'Rafael Souza', email: 'rafael@email.com', role: 'client' },
-    { id: 'c-diego', name: 'Diego Lima', email: 'diego@email.com', role: 'client' },
-    { id: 'c-marcos', name: 'Marcos Prado', email: 'marcos@email.com', role: 'client' },
-    { id: 'c-lucas', name: 'Lucas Andrade', email: 'lucas@email.com', role: 'client' },
+  const people: [string, string, string | null][] = [
+    ['c-rafael', 'Rafael Souza', '+5511987650001'], ['c-diego', 'Diego Lima', '+5511987650002'],
+    ['c-marcos', 'Marcos Prado', null], ['c-thiago', 'Thiago Reis', '+5511987650004'],
+    ['c-joao', 'João Pedro Alves', '+5511987650005'], ['c-bruno', 'Bruno Costa', '+5511987650006'],
+    ['c-vitor', 'Vitor Hugo', '+5511987650007'], ['c-caio', 'Caio Martins', null],
+    ['c-henrique', 'Henrique Dias', '+5511987650009'], ['c-lucas', 'Lucas Andrade', '+5511987650010'],
   ]
-  // próximos dias abertos
-  const open: string[] = []
-  for (let i = 0; open.length < 4 && i < 14; i++) { const d = addDays(today, i); if (dow(d) >= 2) open.push(d) }
+  const profiles: Row[] = [
+    { id: 'barber', name: 'Felipe', email: 'barbeiro@felipex.app', role: 'barber', phone: null, reminders: false },
+    ...people.map(([id, name, phone]) => ({ id, name, email: id.slice(2) + '@email.com', role: 'client', phone, reminders: true })),
+  ]
   const bk = (client: string, svc: number, day: string, hm: string, status: string) => {
     const s = services[svc]; const starts = at(day, hm)
     return { id: uid(), client_id: client, service_id: s.id, service_name: s.name, price_cents: s.price_cents, starts_at: starts, ends_at: plus(starts, s.duration_min as number), status, created_at: new Date().toISOString(), updated_at: new Date().toISOString() }
   }
-  const bookings = [
-    bk('c-marcos', 0, open[0], '10:00', 'confirmed'),
+  // histórico: ~70 dias de atendimentos (pseudoaleatório, sempre igual)
+  let seedN = 7
+  const rnd = () => { seedN = (seedN * 16807) % 2147483647; return seedN / 2147483647 }
+  const bookings: Row[] = []
+  const regulars = ['c-rafael', 'c-diego', 'c-thiago', 'c-joao', 'c-bruno', 'c-vitor', 'c-henrique', 'c-lucas']
+  for (let i = -70; i < 0; i++) {
+    const d = addDays(today, i)
+    if (dow(d) < 2) continue
+    const times = ['10:00', '11:00', '12:00', '14:00', '15:00', '16:00', '17:00'].filter(() => rnd() < 0.6)
+    for (const hm of times) {
+      const pool = i < -50 ? [...regulars, 'c-marcos', 'c-caio'] : regulars
+      const svc = [0, 0, 0, 1, 2, 2, 3, 4][Math.floor(rnd() * 8)]
+      bookings.push(bk(pool[Math.floor(rnd() * pool.length)], svc, d, hm, rnd() < 0.08 ? 'cancelled' : 'confirmed'))
+    }
+  }
+  // Lucas (cliente da prévia): último corte há 3 semanas, nenhum marcado.
+  bookings.push(bk('c-lucas', 0, addDays(today, -21) , '15:00', 'confirmed'))
+  // próximos dias abertos
+  const open: string[] = []
+  for (let i = 0; open.length < 4 && i < 14; i++) { const d = addDays(today, i); if (dow(d) >= 2) open.push(d) }
+  bookings.push(
+    bk('c-thiago', 0, open[0], '10:00', 'confirmed'),
     bk('c-rafael', 2, open[0], '15:00', 'pending'),
     bk('c-diego', 1, open[1], '11:30', 'pending'),
-    bk('c-marcos', 1, open[1], '14:00', 'confirmed'),
-    bk('c-lucas', 0, open[2], '16:30', 'confirmed'),
-  ].filter((b) => new Date(b.starts_at).getTime() > Date.now() + 30 * 60e3)
+    bk('c-bruno', 1, open[1], '14:00', 'confirmed'),
+  )
+  // um dia lotado, para mostrar a lista de espera
+  const full = open[2]
+  ;['10:00', '11:30', '13:00', '14:30', '16:00'].forEach((hm, i) => bookings.push(bk(regulars[i], 2, full, hm, 'confirmed')))
+  bookings.push(bk('c-vitor', 1, full, '17:30', 'confirmed'))
+  const live = bookings.filter((b) => b.status !== 'pending' || new Date(b.starts_at).getTime() > Date.now() + 30 * 60e3)
   return {
-    services, weekly_hours: weekly, profiles, bookings,
+    services, weekly_hours: weekly, profiles, bookings: live,
+    waitlist: [{ id: uid(), client_id: 'c-lucas', day: full, service_id: 'svc0', notified_at: null, created_at: new Date().toISOString() }],
+    gallery: [],
     day_overrides: [{ day: open[3], is_closed: false, open_time: '10:00:00', close_time: '14:00:00', note: 'Fecha mais cedo' }],
     shop_settings: [{ id: true, name: 'Felipex', whatsapp: '+5511949188441', instagram: 'felipexxcorts_', address: 'Av. Paulista, 1000, Bela Vista, São Paulo', about: 'Barbearia de um barbeiro só: quem te atende é sempre o mesmo profissional, do começo ao fim. Corte clássico ou degradê, barba na toalha quente e navalha, sem pressa e com hora marcada, para você não esperar.' }],
   } as Record<string, Row[]>
@@ -145,7 +172,7 @@ class Query implements PromiseLike<any> {
 
   private allowed(r: Row) {
     const u = me()
-    if (this.table === 'bookings') return !!u && (u.role === 'barber' || r.client_id === u.id)
+    if (this.table === 'bookings' || this.table === 'waitlist') return !!u && (u.role === 'barber' || r.client_id === u.id)
     if (this.table === 'profiles') return !!u && (u.role === 'barber' || r.id === u.id)
     if (this.table === 'services') return r.active || u?.role === 'barber'
     return true
@@ -157,14 +184,24 @@ class Query implements PromiseLike<any> {
       let out = rows.filter((r) => this.allowed(r) && this.filters.every((f) => f(r))).map((r) => ({ ...r }))
       for (const [c, asc] of [...this.sorts].reverse()) out.sort((a, b) => (a[c] > b[c] ? 1 : a[c] < b[c] ? -1 : 0) * (asc ? 1 : -1))
       out = out.slice(0, this.max)
-      if (this.embed) out.forEach((r) => { const p = db.profiles.find((x) => x.id === r.client_id); r.profiles = p ? { name: p.name, email: p.email } : null })
+      if (this.embed) out.forEach((r) => { const p = db.profiles.find((x) => x.id === r.client_id); r.profiles = p ? { name: p.name, email: p.email, phone: p.phone } : null })
       if (this.one) return out[0] ? { data: out[0], error: null } : err('not found')
       return { data: out, error: null }
     }
     // escrita: só o barbeiro, exceto o próprio nome no perfil
     if (this.table === 'profiles' && this.op === 'update') {
       const u = me(); if (!u) return err('Acesso negado.')
-      u.name = String(this.payload!.name ?? u.name); return { data: null, error: null }
+      for (const k of ['name', 'phone', 'reminders']) if (k in this.payload!) u[k] = this.payload![k]
+      return { data: null, error: null }
+    }
+    if (this.table === 'waitlist') {
+      const u = me(); if (!u) return err('Acesso negado.')
+      if (this.op === 'insert') {
+        if (db.waitlist.some((w) => w.client_id === u.id && w.day === this.payload!.day)) return err('Você já está na lista desse dia.')
+        db.waitlist.push({ id: uid(), client_id: u.id, notified_at: null, created_at: new Date().toISOString(), ...this.payload })
+      }
+      if (this.op === 'delete') db.waitlist = db.waitlist.filter((r) => !(r.client_id === u.id && this.filters.every((f) => f(r))))
+      return { data: null, error: null }
     }
     if (!isBarber) return err('Acesso negado.')
     const p = this.payload ?? {}
@@ -187,8 +224,20 @@ function signInAs(profile: Row) {
   authListeners.forEach((l) => l('SIGNED_IN', session))
 }
 
+const photos = new Map<string, string>()
+
 export const demoClient = {
   from: (t: string) => new Query(t),
+  storage: {
+    from: () => ({
+      upload: async (path: string, file: Blob) => {
+        if (me()?.role !== 'barber') return err('Acesso negado.')
+        photos.set(path, URL.createObjectURL(file)); return delay({ data: { path }, error: null }, 300)
+      },
+      remove: async (paths: string[]) => { paths.forEach((x) => photos.delete(x)); return { data: null, error: null } },
+      getPublicUrl: (path: string) => ({ data: { publicUrl: photos.get(path) ?? '' } }),
+    }),
+  },
   rpc,
   auth: {
     getSession: async () => ({ data: { session } }),
@@ -198,12 +247,15 @@ export const demoClient = {
     },
     signInWithPassword: async ({ email }: { email: string }) => {
       let p = db.profiles.find((x) => x.email === email)
-      if (!p) { p = { id: uid(), name: email.split('@')[0], email, role: 'client' }; db.profiles.push(p) }
+      if (!p) { p = { id: uid(), name: email.split('@')[0], email, role: 'client', phone: null, reminders: true }; db.profiles.push(p) }
       await delay(0, 400); signInAs(p); return { data: { session }, error: null }
     },
     signUp: async ({ email, options }: { email: string; options?: { data?: { name?: string } } }) => {
-      const p = { id: uid(), name: options?.data?.name || 'Cliente', email, role: 'client' }
+      const p = { id: uid(), name: options?.data?.name || 'Cliente', email, role: 'client', phone: null, reminders: true }
       db.profiles.push(p); await delay(0, 500); signInAs(p); return { data: { session }, error: null }
+    },
+    signInWithOAuth: async () => {
+      await delay(0, 500); signInAs(db.profiles.find((p) => p.id === 'c-lucas')!); return { data: {}, error: null }
     },
     signOut: async () => { session = null; authListeners.forEach((l) => l('SIGNED_OUT', null)); return { error: null } },
     resetPasswordForEmail: async () => delay({ data: {}, error: null }, 400),

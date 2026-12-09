@@ -6,6 +6,15 @@ App web (instalável no celular) para clientes marcarem horário e para o barbei
 - **Barbeiro:** vê os pedidos chegando em tempo real, confirma ou recusa, acompanha a agenda do dia, edita serviços e preços, fecha mais cedo ou não abre num dia específico, e muda o expediente da semana.
 - **Expediente padrão:** terça a sábado, 10:00 às 18:00 (fuso de São Paulo).
 
+## Funções extras
+
+- **De novo?** Na tela inicial, o último serviço com o próximo horário livre, para reservar com um toque.
+- **Lista de espera:** quando um dia está cheio, o cliente pede para ser avisado. Se alguém desmarcar, aparece "Vagou um horário" no app (e por e-mail, com os lembretes ligados).
+- **Galeria de cortes:** o barbeiro envia fotos pelo celular (reduzidas antes do envio); aparecem na aba Barbearia.
+- **Entrar com Google.**
+- **Resumo do mês** para o barbeiro: faturamento, atendimentos, ticket médio, serviços mais pedidos e clientes sumidos há mais de 45 dias, com botão para chamar no WhatsApp.
+- **Lembretes por e-mail** 1 dia e 2 horas antes (o cliente pode desligar na aba Conta).
+
 ## Stack
 
 | Parte | Escolha | Por quê |
@@ -18,7 +27,7 @@ App web (instalável no celular) para clientes marcarem horário e para o barbei
 
 ### 1. Supabase
 1. Crie um projeto em [supabase.com](https://supabase.com) (região São Paulo).
-2. Em **SQL Editor**, cole e rode `supabase/migrations/20261209000000_init.sql`.
+2. Em **SQL Editor**, rode os arquivos de `supabase/migrations/` em ordem.
    (Ou, com a CLI: `supabase link` e `supabase db push`.)
 3. Em **Authentication > Sign In / Providers > Email**:
    - mantenha **Confirm email** ligado;
@@ -31,6 +40,29 @@ App web (instalável no celular) para clientes marcarem horário e para o barbei
    where id = (select id from auth.users where email = 'EMAIL-DO-BARBEIRO');
    ```
    Ao entrar de novo, ele vê o painel do barbeiro. Ninguém consegue se dar esse papel pelo app.
+
+### Login com Google (opcional)
+Em **Authentication > Sign In / Providers > Google**, ative e cole o Client ID e o Client Secret criados no Google Cloud Console (tipo "Web application", com a URL de callback que o Supabase mostra). O segredo fica só no Supabase.
+
+### Lembretes e lista de espera por e-mail (opcional)
+1. Crie uma conta no [Resend](https://resend.com) e verifique o domínio de envio.
+2. Publique a função e cadastre os segredos (nunca no código):
+   ```bash
+   supabase functions deploy reminders --no-verify-jwt
+   supabase secrets set RESEND_API_KEY=... REMINDER_FROM="Felipex <agenda@seudominio.com>" CRON_SECRET=$(openssl rand -hex 24) APP_URL=https://seu-site
+   ```
+3. No SQL Editor, guarde o mesmo `CRON_SECRET` no Vault e agende a chamada a cada 15 minutos:
+   ```sql
+   select vault.create_secret('VALOR-DO-CRON_SECRET', 'cron_secret');
+   select cron.schedule('lembretes', '*/15 * * * *', $$
+     select net.http_post(
+       url := 'https://SEU-PROJETO.supabase.co/functions/v1/reminders',
+       headers := jsonb_build_object('x-cron-secret',
+         (select decrypted_secret from vault.decrypted_secrets where name = 'cron_secret'))
+     );
+   $$);
+   ```
+   (Ative antes as extensões `pg_cron` e `pg_net` em Database > Extensions.)
 
 ### 2. Front-end
 ```bash

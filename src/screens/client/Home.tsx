@@ -2,12 +2,14 @@ import { m } from 'motion/react'
 import { IconPin, IconWhats } from '../../components/Icons'
 import { StatusPill } from '../../components/StatusPill'
 import { duration, firstName, mapsLink, price, whatsappLink } from '../../lib/format'
-import { dayOf, fullDate, timeOf } from '../../lib/time'
+import { dayOf, fullDate, longDay, timeOf } from '../../lib/time'
 import type { Booking, Service, Shop } from '../../lib/types'
+import type { Suggestion } from './ClientApp'
 
-export function Home({ name, services, next, shop, onPick, onOpenBookings, onOpenShop }: {
+export function Home({ name, services, next, shop, onPick, onOpenBookings, onOpenShop, repeat, freed, onSuggestion }: {
   name: string; services: Service[] | undefined; next: Booking | undefined; shop: Shop | undefined
   onPick: (s: Service) => void; onOpenBookings: () => void; onOpenShop: () => void
+  repeat: Suggestion | null; freed: Suggestion[]; onSuggestion: (x: Suggestion) => void
 }) {
   return (
     <div className="page">
@@ -30,6 +32,26 @@ export function Home({ name, services, next, shop, onPick, onOpenBookings, onOpe
           <span className="next__when serif">{fullDate(dayOf(next.starts_at))}, {timeOf(next.starts_at)}</span>
           <span className="next__meta">{next.service_name} <StatusPill status={next.status} /></span>
         </m.button>
+      )}
+
+      {freed.map((f) => (
+        <m.button key={f.day} className="freed glass glass--red" onClick={() => onSuggestion(f)}
+          initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: 'spring', stiffness: 420, damping: 18 }}
+          whileTap={{ scale: 0.98 }}>
+          <span className="freed__tag">Vagou um horário</span>
+          <span className="serif freed__when">{longDay(f.day)}, {timeOf(f.slot)}</span>
+          <span className="muted small">{f.service.name}. Toque para reservar antes que alguém pegue.</span>
+        </m.button>
+      ))}
+
+      {repeat && (
+        <m.div className="again glass" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+          <div className="again__text">
+            <p className="serif again__title">{repeat.service.name} de novo?</p>
+            <p className="muted small">Próximo horário livre: {longDay(repeat.day).toLowerCase()}, {timeOf(repeat.slot)}</p>
+          </div>
+          <m.button className="again__go" whileTap={{ scale: 0.94 }} onClick={() => onSuggestion(repeat)}>Reservar</m.button>
+        </m.div>
       )}
 
       <h2 className="section-title">Escolha o serviço</h2>

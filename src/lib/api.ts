@@ -1,5 +1,5 @@
 import { supabase } from './supabase'
-import type { Booking, DayOverride, Service, Shop, WeeklyHour } from './types'
+import type { Booking, DayOverride, GalleryItem, Service, Shop, WaitEntry, WeeklyHour } from './types'
 
 const must = <T,>(r: { data: T | null; error: unknown }): T => { if (r.error) throw r.error; return r.data as T }
 
@@ -32,4 +32,26 @@ export const api = {
       .gte('starts_at', new Date().toISOString()).order('starts_at')) as Booking[],
   setStatus: async (id: string, status: 'confirmed' | 'declined' | 'cancelled') =>
     must(await supabase.rpc('set_booking_status', { p_id: id, p_status: status })) as Booking,
+
+  history: async (fromIso: string) =>
+    must(await supabase.from('bookings').select('*, profiles(name,email,phone)').gte('starts_at', fromIso).order('starts_at')) as Booking[],
+
+  // lista de espera
+  myWaitlist: async () => must(await supabase.from('waitlist').select('id,day,service_id,notified_at').order('day')) as WaitEntry[],
+  joinWaitlist: async (day: string, serviceId: string) => { must(await supabase.from('waitlist').insert({ day, service_id: serviceId })) },
+  leaveWaitlist: async (id: string) => { must(await supabase.from('waitlist').delete().eq('id', id)) },
+
+  // galeria
+  gallery: async () => must(await supabase.from('gallery').select('id,path,caption,sort,created_at').order('sort').order('created_at', { ascending: false })) as GalleryItem[],
+  photoUrl: (path: string) => supabase.storage.from('gallery').getPublicUrl(path).data.publicUrl,
+  addPhoto: async (file: Blob, caption: string | null) => {
+    const path = `cortes/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`
+    const up = await supabase.storage.from('gallery').upload(path, file, { contentType: 'image/jpeg', cacheControl: '31536000' })
+    if (up.error) throw up.error
+    must(await supabase.from('gallery').insert({ path, caption }))
+  },
+  removePhoto: async (item: GalleryItem) => {
+    await supabase.storage.from('gallery').remove([item.path])
+    must(await supabase.from('gallery').delete().eq('id', item.id))
+  },
 }

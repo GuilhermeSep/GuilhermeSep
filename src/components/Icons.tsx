@@ -12,3 +12,4 @@ export const IconSliders = () => (<svg {...p}><path d="M4 7h10M18 7h2M4 17h4M12 
 export const IconShop = () => (<svg {...p}><path d="M4 9.5 5.5 4h13L20 9.5" /><path d="M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0" /><path d="M5.5 12v8h13v-8M10 20v-4.5h4V20" /></svg>)
 export const IconRoute = () => (<svg {...p}><circle cx="6" cy="18" r="2.2" /><path d="M8.2 18H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.8" /><path d="m15.5 2 2.2 2-2.2 2" /></svg>)
 export const IconInsta = () => (<svg {...p}><rect x="3.5" y="3.5" width="17" height="17" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.2" cy="6.8" r=".6" fill="currentColor" /></svg>)
+export const IconChart = () => (<svg {...p}><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg>)

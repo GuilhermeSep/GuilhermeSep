@@ -7,8 +7,8 @@ import { useToast } from '../../components/Toast'
 import { api } from '../../lib/api'
 import { useCached } from '../../lib/cache'
 import { supabase } from '../../lib/supabase'
-import { dayOf, fullDate, timeOf, todaySP } from '../../lib/time'
-import type { Booking, Profile, Service } from '../../lib/types'
+import { addDays, dayOf, fullDate, hoursFor, timeOf, todaySP } from '../../lib/time'
+import type { Booking, Profile, Service, WaitEntry } from '../../lib/types'
 import { Account } from '../Account'
 import { About } from './About'
 import { BookingFlow } from './BookingFlow'
@@ -16,10 +16,12 @@ import { Home } from './Home'
 import { MyBookings } from './MyBookings'
 
 type Tab = 'home' | 'bookings' | 'shop' | 'account'
+type Pick = { service: Service; day?: string; slot?: string }
+export type Suggestion = { service: Service; day: string; slot: string }
 
 export function ClientApp({ profile, onProfile }: { profile: Profile; onProfile: (p: Profile) => void }) {
   const [tab, setTab] = useState<Tab>('home')
-  const [picked, setPicked] = useState<Service | null>(null)
+  const [picked, setPicked] = useState<Pick | null>(null)
   const [flyer, setFlyer] = useState<{ from: DOMRect; to: DOMRect } | null>(null)
   const toast = useToast()
 
@@ -49,14 +51,56 @@ export function ClientApp({ profile, onProfile }: { profile: Profile; onProfile:
     return () => { void supabase.removeChannel(ch) }
   }, [profile.id, loadMine, toast])
 
+  // Lista de espera e "de novo?": procuram o próximo horário livre.
+  const [wait, setWait] = useState<WaitEntry[]>()
+  const loadWait = useCallback(() => api.myWaitlist().then(setWait).catch(() => {}), [])
+  useEffect(() => { void loadWait() }, [loadWait])
+  const [freed, setFreed] = useState<Suggestion[]>([])
+  const [repeat, setRepeat] = useState<Suggestion | null>(null)
+
   const next = useMemo(() => (mine ?? [])
     .filter((b) => (b.status === 'pending' || b.status === 'confirmed') && new Date(b.starts_at).getTime() > Date.now())
     .sort((a, b) => a.starts_at.localeCompare(b.starts_at))[0], [mine])
 
+  useEffect(() => {
+    if (!services.data || !wait) return
+    let alive = true
+    Promise.all(wait.map(async (w) => {
+      const s = services.data!.find((x) => x.id === w.service_id)
+      if (!s) return null
+      const list = await api.slots(w.day, s.id).catch(() => [])
+      return list[0] ? { service: s, day: w.day, slot: list[0] } : null
+    })).then((r) => alive && setFreed(r.filter(Boolean) as Suggestion[]))
+    return () => { alive = false }
+  }, [wait, services.data, mine])
+
+  const lastDone = useMemo(() => (mine ?? [])
+    .filter((b) => b.status === 'confirmed' && new Date(b.starts_at).getTime() < Date.now())
+    .sort((a, b) => b.starts_at.localeCompare(a.starts_at))[0], [mine])
+
+  useEffect(() => {
+    const s = lastDone && services.data?.find((x) => x.id === lastDone.service_id)
+    if (!s || next || !weekly.data) { setRepeat(null); return }
+    let alive = true
+    ;(async () => {
+      const t = todaySP()
+      for (let i = 0; i < 14 && alive; i++) {
+        const d = addDays(t, i)
+        if (!hoursFor(d, weekly.data!, overrides.data ?? [])) continue
+        const list = await api.slots(d, s.id).catch(() => [])
+        if (list[0]) { if (alive) setRepeat({ service: s, day: d, slot: list[0] }); return }
+      }
+    })()
+    return () => { alive = false }
+  }, [lastDone, next, services.data, weekly.data, overrides.data])
+
   const pendingCount = (mine ?? []).filter((b) => b.status === 'pending' && new Date(b.starts_at).getTime() > Date.now()).length
 
-  const onBooked = (_b: Booking, from: DOMRect) => {
+  const onBooked = (b: Booking, from: DOMRect) => {
     void loadMine()
+    // se estava na lista de espera desse dia, sai dela
+    const w = wait?.find((x) => x.day === dayOf(b.starts_at))
+    if (w) void api.leaveWaitlist(w.id).then(loadWait)
     const target = document.querySelector('.tabbar__item:nth-child(2)')
     if (target) setFlyer({ from, to: target.getBoundingClientRect() })
   }
@@ -67,8 +111,12 @@ export function ClientApp({ profile, onProfile }: { profile: Profile; onProfile:
         <m.main key={tab} className="screen"
           initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}
           transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}>
-          {tab === 'home' && <Home name={profile.name} services={services.data} next={next} shop={shop.data} onPick={setPicked} onOpenBookings={() => setTab('bookings')} onOpenShop={() => setTab('shop')} />}
-          {tab === 'bookings' && <MyBookings list={mine} onChanged={loadMine} onBook={() => setTab('home')} />}
+          {tab === 'home' && <Home name={profile.name} services={services.data} next={next} shop={shop.data}
+            repeat={repeat} freed={freed}
+            onPick={(s) => setPicked({ service: s })} onSuggestion={(x) => setPicked(x)}
+            onOpenBookings={() => setTab('bookings')} onOpenShop={() => setTab('shop')} />}
+          {tab === 'bookings' && <MyBookings list={mine} onChanged={loadMine} onBook={() => setTab('home')}
+            wait={wait} services={services.data} onWaitChanged={loadWait} />}
           {tab === 'shop' && <About shop={shop.data} weekly={weekly.data} overrides={overrides.data} />}
           {tab === 'account' && <Account profile={profile} onProfile={onProfile} />}
         </m.main>
@@ -83,8 +131,10 @@ export function ClientApp({ profile, onProfile }: { profile: Profile; onProfile:
 
       <AnimatePresence>
         {picked && (
-          <Sheet key="flow" label={`Agendar ${picked.name}`} onClose={() => { setPicked(null); void overrides.reload() }}>
-            <BookingFlow service={picked} weekly={weekly.data ?? []} overrides={overrides.data ?? []}
+          <Sheet key="flow" label={`Agendar ${picked.service.name}`} onClose={() => { setPicked(null); void overrides.reload() }}>
+            <BookingFlow service={picked.service} initialDay={picked.day} initialSlot={picked.slot}
+              weekly={weekly.data ?? []} overrides={overrides.data ?? []}
+              waitlist={wait ?? []} onWaitChanged={loadWait}
               shopWhatsapp={shop.data?.whatsapp ?? null}
               onClose={() => setPicked(null)} onBooked={onBooked} />
           </Sheet>

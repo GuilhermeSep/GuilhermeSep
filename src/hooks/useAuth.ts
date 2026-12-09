@@ -12,7 +12,7 @@ export function useAuth() {
     let alive = true
     const load = async (session: Session | null) => {
       if (!session) { if (alive) setState({ status: 'out' }); return }
-      const { data } = await supabase.from('profiles').select('id,name,email,role').eq('id', session.user.id).single()
+      const { data } = await supabase.from('profiles').select('id,name,email,role,phone,reminders').eq('id', session.user.id).single()
       if (!alive) return
       if (data) setState({ status: 'in', session, profile: data as Profile })
       else setState({ status: 'out' })

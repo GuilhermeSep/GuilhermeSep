@@ -1,6 +1,6 @@
 import { AnimatePresence, m } from 'motion/react'
 import { useCallback, useEffect, useState } from 'react'
-import { IconCalendar, IconSliders, IconTag, IconUser } from '../../components/Icons'
+import { IconCalendar, IconChart, IconSliders, IconTag, IconUser } from '../../components/Icons'
 import { TabBar } from '../../components/TabBar'
 import { useToast } from '../../components/Toast'
 import { api } from '../../lib/api'
@@ -11,8 +11,10 @@ import { Agenda } from './Agenda'
 import { ServicesAdmin } from './ServicesAdmin'
 import { HoursAdmin } from './HoursAdmin'
 import { ShopAdmin } from './ShopAdmin'
+import { GalleryAdmin } from './GalleryAdmin'
+import { Summary } from './Summary'
 
-type Tab = 'agenda' | 'services' | 'hours' | 'account'
+type Tab = 'agenda' | 'summary' | 'services' | 'hours' | 'account'
 
 /** Painel do barbeiro. Carregado só para quem tem papel de barbeiro. */
 export default function BarberApp({ profile, onProfile }: { profile: Profile; onProfile: (p: Profile) => void }) {
@@ -45,13 +47,15 @@ export default function BarberApp({ profile, onProfile }: { profile: Profile; on
         <m.main key={tab} className="screen"
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.12 }}>
           {tab === 'agenda' && <Agenda pending={pending} tick={tick} onChanged={refresh} />}
+          {tab === 'summary' && <Summary />}
           {tab === 'services' && <ServicesAdmin />}
           {tab === 'hours' && <HoursAdmin />}
-          {tab === 'account' && <Account profile={profile} onProfile={onProfile}><ShopAdmin /></Account>}
+          {tab === 'account' && <Account profile={profile} onProfile={onProfile}><ShopAdmin /><GalleryAdmin /></Account>}
         </m.main>
       </AnimatePresence>
       <TabBar value={tab} onChange={setTab} tabs={[
         { key: 'agenda', label: 'Agenda', icon: <IconCalendar />, badge: pending?.length },
+        { key: 'summary', label: 'Resumo', icon: <IconChart /> },
         { key: 'services', label: 'Preços', icon: <IconTag /> },
         { key: 'hours', label: 'Horários', icon: <IconSliders /> },
         { key: 'account', label: 'Conta', icon: <IconUser /> },

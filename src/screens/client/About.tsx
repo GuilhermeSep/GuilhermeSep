@@ -1,8 +1,11 @@
 import { m } from 'motion/react'
+import { useEffect, useState } from 'react'
+import { Gallery } from '../../components/Gallery'
+import { api } from '../../lib/api'
 import { IconInsta, IconPin, IconRoute, IconWhats } from '../../components/Icons'
 import { mapsLink, wazeLink, whatsappLink } from '../../lib/format'
 import { hhmm, hoursFor, todaySP, weekday, WEEKDAYS } from '../../lib/time'
-import type { DayOverride, Shop, WeeklyHour } from '../../lib/types'
+import type { DayOverride, GalleryItem, Shop, WeeklyHour } from '../../lib/types'
 
 /** Parte institucional: quem é a barbearia, onde fica, quando abre, como falar. */
 export function About({ shop, weekly, overrides }: { shop: Shop | undefined; weekly: WeeklyHour[] | undefined; overrides: DayOverride[] | undefined }) {
@@ -11,6 +14,8 @@ export function About({ shop, weekly, overrides }: { shop: Shop | undefined; wee
   const todayNote = overrides?.find((o) => o.day === today)
   const order = [2, 3, 4, 5, 6, 0, 1]
   const special = (overrides ?? []).filter((o) => o.day >= today).slice(0, 3)
+  const [photos, setPhotos] = useState<GalleryItem[]>()
+  useEffect(() => { api.gallery().then(setPhotos).catch(() => setPhotos([])) }, [])
 
   return (
     <div className="page about">
@@ -26,6 +31,13 @@ export function About({ shop, weekly, overrides }: { shop: Shop | undefined; wee
       </header>
 
       {shop?.about && <p className="about__text">{shop.about}</p>}
+
+      {photos && photos.length > 0 && (
+        <section>
+          <h2 className="section-title">Trabalhos</h2>
+          <Gallery items={photos} />
+        </section>
+      )}
 
       {shop?.address && (
         <section className="where glass">
