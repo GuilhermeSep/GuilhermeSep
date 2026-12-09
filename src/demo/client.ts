@@ -25,7 +25,7 @@ function seed() {
     ['Pezinho', 'Acabamento do contorno.', 15, 1500],
     ['Sobrancelha', 'Limpeza na navalha.', 15, 1500],
   ].map(([name, description, duration_min, price_cents], i) => ({ id: 'svc' + i, name, description, duration_min, price_cents, active: true, sort: i + 1 }))
-  const weekly = [0, 1, 2, 3, 4, 5, 6].map((w) => ({ weekday: w, is_open: w >= 2, open_time: '09:00:00', close_time: '18:00:00' }))
+  const weekly = [0, 1, 2, 3, 4, 5, 6].map((w) => ({ weekday: w, is_open: w >= 2, open_time: '10:00:00', close_time: '18:00:00' }))
   const profiles: Row[] = [
     { id: 'barber', name: 'Felipe', email: 'barbeiro@felipex.app', role: 'barber' },
     { id: 'c-rafael', name: 'Rafael Souza', email: 'rafael@email.com', role: 'client' },
@@ -49,7 +49,7 @@ function seed() {
   ].filter((b) => new Date(b.starts_at).getTime() > Date.now() + 30 * 60e3)
   return {
     services, weekly_hours: weekly, profiles, bookings,
-    day_overrides: [{ day: open[3], is_closed: false, open_time: '09:00:00', close_time: '14:00:00', note: 'Fecha mais cedo' }],
+    day_overrides: [{ day: open[3], is_closed: false, open_time: '10:00:00', close_time: '14:00:00', note: 'Fecha mais cedo' }],
     shop_settings: [{ id: true, name: 'Felipex', whatsapp: '+5511949188441', instagram: 'felipexxcorts_', address: 'Av. Paulista, 1000, Bela Vista, São Paulo', about: 'Barbearia de um barbeiro só: quem te atende é sempre o mesmo profissional, do começo ao fim. Corte clássico ou degradê, barba na toalha quente e navalha, sem pressa e com hora marcada, para você não esperar.' }],
   } as Record<string, Row[]>
 }

@@ -40,7 +40,7 @@ function ExceptionForm({ weekly, overrides, onSaved }: { weekly: WeeklyHour[]; o
   const [day, setDay] = useState(today)
   const [mode, setMode] = useState<Mode>('early')
   const normal = useMemo(() => hoursFor(day, weekly, []), [day, weekly])
-  const [open, setOpen] = useState('09:00')
+  const [open, setOpen] = useState('10:00')
   const [close, setClose] = useState('15:00')
   const [note, setNote] = useState('')
   const [conflicts, setConflicts] = useState<Booking[] | null>(null)
@@ -49,7 +49,7 @@ function ExceptionForm({ weekly, overrides, onSaved }: { weekly: WeeklyHour[]; o
 
   useEffect(() => {
     const ex = overrides.find((o) => o.day === day)
-    const base = normal ?? { open: '09:00', close: '18:00' }
+    const base = normal ?? { open: '10:00', close: '18:00' }
     setOpen(ex?.open_time ? hhmm(ex.open_time) : base.open)
     setClose(ex?.close_time ? hhmm(ex.close_time) : addHours(base.close, -3))
     setConflicts(null)

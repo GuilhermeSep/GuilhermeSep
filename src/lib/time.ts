@@ -43,7 +43,7 @@ export function hoursFor(day: string, weekly: WeeklyHour[], overrides: DayOverri
 
 export const WEEKDAYS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado']
 
-/** Resumo do expediente semanal, ex.: "Terça a sábado, 09:00 às 18:00". */
+/** Resumo do expediente semanal, ex.: "Terça a sábado, 10:00 às 18:00". */
 export function weeklySummary(weekly: WeeklyHour[]) {
   const open = weekly.filter((w) => w.is_open).sort((a, b) => a.weekday - b.weekday)
   if (!open.length) return 'Fechado no momento.'

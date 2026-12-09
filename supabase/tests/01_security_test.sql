@@ -28,16 +28,16 @@ declare v_svc uuid; v_n int; v_slot timestamptz; ok boolean;
 begin
   select id into v_svc from public.services where name = 'Corte';
   select count(*) into v_n from public.get_available_slots((select day from t), v_svc);
-  -- 09:00..17:15 (45min) em passos de 30 => 09:00..17:00 = 17 slots
-  assert v_n = 17, format('esperava 17 slots, veio %s', v_n);
+  -- 10:00..18:00, Corte 45min em passos de 30 => 10:00..17:00 = 15 slots
+  assert v_n = 15, format('esperava 15 slots, veio %s', v_n);
 
   -- slots estão no fuso de SP
   select min(slot) into v_slot from public.get_available_slots((select day from t), v_svc);
-  assert to_char(v_slot at time zone 'America/Sao_Paulo', 'HH24:MI') = '09:00', 'primeiro slot 09:00';
+  assert to_char(v_slot at time zone 'America/Sao_Paulo', 'HH24:MI') = '10:00', 'primeiro slot 10:00';
 
   perform public.request_booking(v_svc, v_slot);
   select count(*) into v_n from public.get_available_slots((select day from t), v_svc);
-  assert v_n = 15, format('09:00 e 09:30 ocupados, esperava 15, veio %s', v_n);
+  assert v_n = 13, format('10:00 e 10:30 ocupados, esperava 13, veio %s', v_n);
 
   -- horário fora da grade
   begin
@@ -93,9 +93,9 @@ begin
     perform public.cancel_my_booking((select id from public.bookings limit 1));
   exception when others then null; end;
 
-  -- tenta pegar o horário das 09:00 (ocupado pela Ana)
+  -- tenta pegar o horário das 10:00 (ocupado pela Ana)
   select id into v_svc from public.services where name = 'Barba';
-  v_slot := ((select day from t) + time '09:00') at time zone 'America/Sao_Paulo';
+  v_slot := ((select day from t) + time '10:00') at time zone 'America/Sao_Paulo';
   begin
     perform public.request_booking(v_svc, v_slot);
     ok := false;
@@ -138,8 +138,8 @@ begin
   values ((select day from t), '09:00', '12:00', 'Imprevisto');
   select id into v_svc from public.services where name = 'Barba';
   select count(*) into v_n from public.get_available_slots((select day from t), v_svc);
-  -- 09:00..11:30 = 6 slots; 09:00 e 09:30 ocupados (Corte 45min) => 09:00,09:30 fora; 11:00 (Ana +2h) e 11:30 sobrepõem 11:00-11:45
-  assert v_n = 2, format('esperava 2 slots com fechamento cedo, veio %s', v_n);
+  -- Barba 30min, 09:00..11:30 = 6 slots; Ana tem 10:00-10:45 => 10:00 e 10:30 saem
+  assert v_n = 4, format('esperava 4 slots com fechamento cedo, veio %s', v_n);
 
   -- fechar o dia
   update public.day_overrides set is_closed = true where day = (select day from t);

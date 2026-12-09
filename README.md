@@ -4,7 +4,7 @@ App web (instalável no celular) para clientes marcarem horário e para o barbei
 
 - **Cliente:** cria conta (nome, e-mail, senha), vê serviços e preços, escolhe o dia e um horário livre, pede a reserva e recebe o aviso na hora em que o barbeiro confirma.
 - **Barbeiro:** vê os pedidos chegando em tempo real, confirma ou recusa, acompanha a agenda do dia, edita serviços e preços, fecha mais cedo ou não abre num dia específico, e muda o expediente da semana.
-- **Expediente padrão:** terça a sábado, 09:00 às 18:00 (fuso de São Paulo).
+- **Expediente padrão:** terça a sábado, 10:00 às 18:00 (fuso de São Paulo).
 
 ## Stack
 
