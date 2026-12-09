@@ -1,9 +1,12 @@
-import { createClient } from '@supabase/supabase-js'
+import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { demoClient } from '@backend-demo'
+
+export const DEMO = import.meta.env.VITE_DEMO === '1'
 
 const url = import.meta.env.VITE_SUPABASE_URL
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
 
-export const configError = !url || !key
+export const configError = DEMO ? null : !url || !key
   ? 'Configuração ausente: defina VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY.'
   : looksSecret(key)
     ? 'A chave configurada é secreta (service_role). Use a chave publishable.'
@@ -20,9 +23,11 @@ function looksSecret(k: string) {
   }
 }
 
-export const supabase = createClient(configError ? 'https://invalid.local' : url, configError ? 'x' : key, {
-  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' },
-})
+export const supabase: SupabaseClient = DEMO
+  ? (demoClient as unknown as SupabaseClient)
+  : createClient(configError ? 'https://invalid.local' : url, configError ? 'x' : key, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' },
+    })
 
 /** Mensagem legível para o usuário a partir de um erro do Supabase. */
 export function errorText(e: unknown): string {

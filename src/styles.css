@@ -66,7 +66,7 @@ a { color: inherit; }
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
 @media (prefers-reduced-motion: reduce) { .sweep { animation: none; } }
 
-.shell { position: relative; z-index: 1; max-width: 480px; margin: 0 auto; min-height: 100dvh;
+.shell { position: relative; z-index: 1; max-width: 480px; margin: 0 auto; min-height: 100dvh; --demo-gap: 0px;
   padding: calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 120px); }
 
 /* ---------------------------------------------------------------------
@@ -371,3 +371,10 @@ html, body { overflow-x: hidden; }
 @media (min-width: 720px) {
   .shell { padding-top: 48px; }
 }
+
+/* Faixa da prévia (só no build de demonstração) */
+.demobar { position: fixed; z-index: 70; top: calc(env(safe-area-inset-top) + 8px); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 2px;
+  padding: 4px; border-radius: 999px; font-size: 0.8rem; background: linear-gradient(165deg, rgba(48, 42, 42, 0.8), rgba(24, 20, 20, 0.75)); }
+.demobar__label { padding: 0 8px 0 10px; color: var(--mute); }
+.demobar button { height: 32px; padding: 0 12px; border-radius: 999px; color: var(--mute); }
+.demobar button.is-on { background: var(--white); color: #151313; font-weight: 600; }

@@ -84,3 +84,6 @@ Na Vercel, importe o repositório e cadastre `VITE_SUPABASE_URL` e `VITE_SUPABAS
 | Tempo certo / entrada e saída suaves | Curvas de saída rápida (150–350 ms) |
 
 Tudo respeita a opção "reduzir movimento" do sistema.
+
+## Prévia sem backend
+`npm run build:demo` gera em `dist-demo/` uma versão com dados de exemplo em memória (sem Supabase), com uma chave no topo para alternar entre cliente e barbeiro. Nessa prévia, o pedido do cliente é confirmado sozinho alguns segundos depois. O código da prévia não entra no build real.

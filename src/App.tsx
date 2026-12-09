@@ -3,7 +3,8 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { Backdrop } from './components/Backdrop'
 import { ToastHost } from './components/Toast'
 import { useAuth } from './hooks/useAuth'
-import { configError, supabase } from './lib/supabase'
+import { DemoBar } from './demo/DemoBar'
+import { configError, DEMO, supabase } from './lib/supabase'
 import { Auth, NewPassword } from './screens/Auth'
 import { ClientApp } from './screens/client/ClientApp'
 
@@ -36,6 +37,7 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <ToastHost>
         <Backdrop />
+        {DEMO && <DemoBar />}
         <div className="shell">{body}</div>
       </ToastHost>
     </MotionConfig>
