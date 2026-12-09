@@ -1,13 +1,13 @@
 import { m } from 'motion/react'
-import { IconWhats } from '../../components/Icons'
+import { IconPin, IconWhats } from '../../components/Icons'
 import { StatusPill } from '../../components/StatusPill'
-import { duration, firstName, price, whatsappLink } from '../../lib/format'
+import { duration, firstName, mapsLink, price, whatsappLink } from '../../lib/format'
 import { dayOf, fullDate, timeOf } from '../../lib/time'
 import type { Booking, Service, Shop } from '../../lib/types'
 
-export function Home({ name, services, next, shop, onPick, onOpenBookings }: {
+export function Home({ name, services, next, shop, onPick, onOpenBookings, onOpenShop }: {
   name: string; services: Service[] | undefined; next: Booking | undefined; shop: Shop | undefined
-  onPick: (s: Service) => void; onOpenBookings: () => void
+  onPick: (s: Service) => void; onOpenBookings: () => void; onOpenShop: () => void
 }) {
   return (
     <div className="page">
@@ -57,6 +57,13 @@ export function Home({ name, services, next, shop, onPick, onOpenBookings }: {
         )}
       </ul>
       {services && services.length === 0 && <p className="empty">Nenhum serviço disponível agora.</p>}
+
+      {shop?.address && (
+        <div className="addr-strip glass">
+          <button className="addr-strip__text" onClick={onOpenShop}><IconPin /><span>{shop.address}</span></button>
+          <a className="addr-strip__go" href={mapsLink(shop.address)} target="_blank" rel="noopener noreferrer">Como chegar</a>
+        </div>
+      )}
     </div>
   )
 }

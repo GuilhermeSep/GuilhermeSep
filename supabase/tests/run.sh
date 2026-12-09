@@ -6,5 +6,5 @@ cd "$(dirname "$0")/../.."
 DB=felipex_test
 dropdb --if-exists "$DB" && createdb "$DB"
 psql -q -v ON_ERROR_STOP=1 -d "$DB" -f supabase/tests/00_supabase_stub.sql
-psql -q -v ON_ERROR_STOP=1 -d "$DB" -f supabase/migrations/20261209000000_init.sql
+for f in supabase/migrations/*.sql; do psql -q -v ON_ERROR_STOP=1 -d "$DB" -f "$f"; done
 psql -q -v ON_ERROR_STOP=1 -d "$DB" -f supabase/tests/01_security_test.sql

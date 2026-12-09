@@ -378,3 +378,46 @@ html, body { overflow-x: hidden; }
 .demobar__label { padding: 0 8px 0 10px; color: var(--mute); }
 .demobar button { height: 32px; padding: 0 12px; border-radius: 999px; color: var(--mute); }
 .demobar button.is-on { background: var(--white); color: #151313; font-weight: 600; }
+
+/* ---------------------------------------------------------------------
+   A Barbearia (institucional)
+   --------------------------------------------------------------------- */
+.wordmark--sm { font-size: clamp(52px, 15vw, 72px); }
+.about__head { display: grid; gap: 14px; padding-top: 8px; }
+.open-now { display: inline-flex; align-items: center; gap: 8px; color: var(--mute); font-size: 0.92rem; }
+.open-now__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); flex: none; }
+.open-now.is-open { color: var(--white); }
+.open-now.is-open .open-now__dot { background: var(--red-300); box-shadow: 0 0 0 4px rgba(255, 97, 102, 0.18); animation: blink 2s var(--ease-in-out) infinite; }
+.about__text { font-size: 1.06rem; line-height: 1.6; color: rgba(246, 241, 239, 0.86); max-width: 60ch; }
+
+.where { border-radius: var(--r-card); overflow: hidden; }
+.where__map { display: block; height: 150px; border-bottom: 1px solid var(--line); }
+.where__map svg { width: 100%; height: 100%; display: block; }
+.where__body { padding: 16px 18px 18px; display: grid; gap: 14px; }
+.where__addr { display: flex; gap: 10px; align-items: flex-start; font-weight: 520; }
+.where__addr svg { width: 20px; flex: none; color: var(--red-300); margin-top: 1px; }
+.where__actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+.where__actions .press { text-decoration: none; min-height: 52px; padding: 0 14px; }
+.where__actions svg { width: 20px; height: 20px; }
+
+.hours-list ul { display: grid; }
+.hours-list li { display: flex; justify-content: space-between; gap: 12px; padding: 11px 2px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.hours-list li:last-child { border-bottom: 0; }
+.hours-list li.is-today { color: var(--white); font-weight: 600; }
+.hours-list li.is-today small { color: var(--red-300); font-weight: 600; margin-left: 6px; font-size: 0.78rem; }
+.hours-list__special { display: grid; gap: 4px; padding: 12px 14px; border-radius: 16px; background: rgba(193, 29, 39, 0.14); border: 1px solid rgba(255, 97, 102, 0.25); }
+
+.talk { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.talk__item { border-radius: 22px; min-height: 76px; display: grid; place-items: center; align-content: center; gap: 6px; text-decoration: none; font-size: 0.9rem; font-weight: 540; }
+.talk__item svg { color: var(--red-300); }
+
+.addr-strip { border-radius: 20px; display: flex; min-width: 0; align-items: center; gap: 8px; padding: 8px 8px 8px 14px; }
+.addr-strip__text { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; text-align: left; font-size: 0.9rem; color: var(--mute); min-height: 44px; }
+.addr-strip__text svg { width: 18px; flex: none; color: var(--red-300); }
+.addr-strip__text span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.addr-strip__go { flex: none; padding: 0 14px; height: 40px; display: grid; place-items: center; border-radius: 999px; background: var(--white); color: #151313; text-decoration: none; font-weight: 600; font-size: 0.88rem; }
+
+.field textarea { width: 100%; padding: 14px 16px; border-radius: var(--r-field); resize: vertical; min-height: 110px; line-height: 1.5;
+  background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35); outline: none; color: inherit; font: inherit; }
+.field textarea:focus { border-color: rgba(255, 97, 102, 0.7); }
+.shell--demo { padding-top: calc(env(safe-area-inset-top) + 64px); }

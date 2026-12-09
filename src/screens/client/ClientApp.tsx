@@ -1,20 +1,21 @@
 import { AnimatePresence, m } from 'motion/react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { IconCalendar, IconScissors, IconUser } from '../../components/Icons'
+import { IconCalendar, IconScissors, IconShop, IconUser } from '../../components/Icons'
 import { Sheet } from '../../components/Sheet'
 import { TabBar } from '../../components/TabBar'
 import { useToast } from '../../components/Toast'
 import { api } from '../../lib/api'
 import { useCached } from '../../lib/cache'
 import { supabase } from '../../lib/supabase'
-import { dayOf, fullDate, timeOf, todaySP, weeklySummary } from '../../lib/time'
+import { dayOf, fullDate, timeOf, todaySP } from '../../lib/time'
 import type { Booking, Profile, Service } from '../../lib/types'
 import { Account } from '../Account'
+import { About } from './About'
 import { BookingFlow } from './BookingFlow'
 import { Home } from './Home'
 import { MyBookings } from './MyBookings'
 
-type Tab = 'home' | 'bookings' | 'account'
+type Tab = 'home' | 'bookings' | 'shop' | 'account'
 
 export function ClientApp({ profile, onProfile }: { profile: Profile; onProfile: (p: Profile) => void }) {
   const [tab, setTab] = useState<Tab>('home')
@@ -66,15 +67,17 @@ export function ClientApp({ profile, onProfile }: { profile: Profile; onProfile:
         <m.main key={tab} className="screen"
           initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}
           transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}>
-          {tab === 'home' && <Home name={profile.name} services={services.data} next={next} shop={shop.data} onPick={setPicked} onOpenBookings={() => setTab('bookings')} />}
+          {tab === 'home' && <Home name={profile.name} services={services.data} next={next} shop={shop.data} onPick={setPicked} onOpenBookings={() => setTab('bookings')} onOpenShop={() => setTab('shop')} />}
           {tab === 'bookings' && <MyBookings list={mine} onChanged={loadMine} onBook={() => setTab('home')} />}
-          {tab === 'account' && <Account profile={profile} shop={shop.data} onProfile={onProfile} hoursText={weekly.data && weeklySummary(weekly.data)} />}
+          {tab === 'shop' && <About shop={shop.data} weekly={weekly.data} overrides={overrides.data} />}
+          {tab === 'account' && <Account profile={profile} onProfile={onProfile} />}
         </m.main>
       </AnimatePresence>
 
       <TabBar value={tab} onChange={setTab} tabs={[
         { key: 'home', label: 'Início', icon: <IconScissors /> },
         { key: 'bookings', label: 'Horários', icon: <IconCalendar />, badge: pendingCount },
+        { key: 'shop', label: 'Barbearia', icon: <IconShop /> },
         { key: 'account', label: 'Conta', icon: <IconUser /> },
       ]} />
 

@@ -38,7 +38,7 @@ export default function App() {
       <ToastHost>
         <Backdrop />
         {DEMO && <DemoBar />}
-        <div className="shell">{body}</div>
+        <div className={DEMO ? 'shell shell--demo' : 'shell'}>{body}</div>
       </ToastHost>
     </MotionConfig>
     </LazyMotion>

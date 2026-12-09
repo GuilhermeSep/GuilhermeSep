@@ -15,4 +15,4 @@ export interface WeeklyHour { weekday: number; is_open: boolean; open_time: stri
 export interface DayOverride {
   day: string; is_closed: boolean; open_time: string | null; close_time: string | null; note: string | null
 }
-export interface Shop { name: string; whatsapp: string | null; instagram: string | null; address: string | null }
+export interface Shop { name: string; whatsapp: string | null; instagram: string | null; address: string | null; about: string | null }

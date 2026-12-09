@@ -48,9 +48,9 @@ function seed() {
     bk('c-lucas', 0, open[2], '16:30', 'confirmed'),
   ].filter((b) => new Date(b.starts_at).getTime() > Date.now() + 30 * 60e3)
   return {
-    services, weekly, profiles, bookings,
+    services, weekly_hours: weekly, profiles, bookings,
     day_overrides: [{ day: open[3], is_closed: false, open_time: '09:00:00', close_time: '14:00:00', note: 'Fecha mais cedo' }],
-    shop_settings: [{ id: true, name: 'Felipex', whatsapp: '+5511949188441', instagram: 'felipexxcorts_', address: null }],
+    shop_settings: [{ id: true, name: 'Felipex', whatsapp: '+5511949188441', instagram: 'felipexxcorts_', address: 'Av. Paulista, 1000, Bela Vista, São Paulo', about: 'Barbearia de um barbeiro só: quem te atende é sempre o mesmo profissional, do começo ao fim. Corte clássico ou degradê, barba na toalha quente e navalha, sem pressa e com hora marcada, para você não esperar.' }],
   } as Record<string, Row[]>
 }
 
@@ -65,7 +65,7 @@ const me = () => (session ? db.profiles.find((p) => p.id === session!.user.id) :
 
 function hoursFor(day: string) {
   const o = db.day_overrides.find((x) => x.day === day)
-  const w = db.weekly.find((x) => x.weekday === dow(day))!
+  const w = db.weekly_hours.find((x) => x.weekday === dow(day))!
   if (o) return o.is_closed ? null : [o.open_time, o.close_time]
   return w.is_open ? [w.open_time, w.close_time] : null
 }

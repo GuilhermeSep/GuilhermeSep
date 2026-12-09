@@ -47,7 +47,7 @@ export default function BarberApp({ profile, onProfile }: { profile: Profile; on
           {tab === 'agenda' && <Agenda pending={pending} tick={tick} onChanged={refresh} />}
           {tab === 'services' && <ServicesAdmin />}
           {tab === 'hours' && <HoursAdmin />}
-          {tab === 'account' && <Account profile={profile} shop={undefined} onProfile={onProfile}><ShopAdmin /></Account>}
+          {tab === 'account' && <Account profile={profile} onProfile={onProfile}><ShopAdmin /></Account>}
         </m.main>
       </AnimatePresence>
       <TabBar value={tab} onChange={setTab} tabs={[

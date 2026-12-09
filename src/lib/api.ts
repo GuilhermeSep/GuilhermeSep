@@ -12,7 +12,7 @@ export const api = {
   weekly: async () => must(await supabase.from('weekly_hours').select('*').order('weekday')) as WeeklyHour[],
   overrides: async (from: string) =>
     must(await supabase.from('day_overrides').select('day,is_closed,open_time,close_time,note').gte('day', from).order('day')) as DayOverride[],
-  shop: async () => must(await supabase.from('shop_settings').select('name,whatsapp,instagram,address').single()) as Shop,
+  shop: async () => must(await supabase.from('shop_settings').select('name,whatsapp,instagram,address,about').single()) as Shop,
 
   slots: async (day: string, serviceId: string) =>
     (must(await supabase.rpc('get_available_slots', { p_day: day, p_service_id: serviceId })) as { slot: string }[]).map((r) => r.slot),

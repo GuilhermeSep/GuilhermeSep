@@ -23,6 +23,7 @@ export function ShopAdmin() {
       whatsapp: shop.whatsapp ? '+' + shop.whatsapp.replace(/\D/g, '') : null,
       instagram: shop.instagram?.replace(/^@/, '').trim() || null,
       address: shop.address?.trim() || null,
+      about: shop.about?.trim() || null,
     }
     const { error } = await supabase.from('shop_settings').update(row).eq('id', true)
     setBusy(false)
@@ -36,7 +37,10 @@ export function ShopAdmin() {
       <label className="field"><span>Nome</span><input value={shop.name} onChange={(e) => set('name', e.target.value)} maxLength={60} /></label>
       <label className="field"><span>WhatsApp</span><input inputMode="tel" value={shop.whatsapp ?? ''} onChange={(e) => set('whatsapp', e.target.value)} placeholder="+55 11 90000-0000" /></label>
       <label className="field"><span>Instagram</span><input value={shop.instagram ?? ''} onChange={(e) => set('instagram', e.target.value)} placeholder="@barbearia" /></label>
-      <label className="field"><span>Endereço</span><input value={shop.address ?? ''} onChange={(e) => set('address', e.target.value)} maxLength={160} placeholder="Rua, número, bairro" /></label>
+      <label className="field"><span>Endereço</span><input value={shop.address ?? ''} onChange={(e) => set('address', e.target.value)} maxLength={160} placeholder="Rua, número, bairro, cidade" /></label>
+      <label className="field"><span>Sobre a barbearia (aparece na aba A Barbearia)</span>
+        <textarea rows={5} value={shop.about ?? ''} onChange={(e) => set('about', e.target.value)} maxLength={600} placeholder="Conte a história, o estilo de trabalho, o que o cliente encontra aí." />
+      </label>
       {JSON.stringify(shop) !== JSON.stringify(orig) && <Press variant="red" disabled={busy} onClick={save}>Salvar dados</Press>}
     </section>
   )

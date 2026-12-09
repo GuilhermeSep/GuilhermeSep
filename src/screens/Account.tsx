@@ -1,13 +1,11 @@
 import { useState, type ReactNode } from 'react'
-import { IconPin, IconWhats } from '../components/Icons'
 import { Press } from '../components/Press'
 import { useToast } from '../components/Toast'
-import { whatsappLink } from '../lib/format'
 import { errorText, supabase } from '../lib/supabase'
-import type { Profile, Shop } from '../lib/types'
+import type { Profile } from '../lib/types'
 
-export function Account({ profile, shop, onProfile, children, hoursText }: {
-  profile: Profile; shop: Shop | undefined; onProfile: (p: Profile) => void; children?: ReactNode; hoursText?: string
+export function Account({ profile, onProfile, children }: {
+  profile: Profile; onProfile: (p: Profile) => void; children?: ReactNode
 }) {
   const [name, setName] = useState(profile.name)
   const [busy, setBusy] = useState(false)
@@ -32,17 +30,6 @@ export function Account({ profile, shop, onProfile, children, hoursText }: {
 
       {children}
 
-      {shop && profile.role === 'client' && (
-        <section className="panel glass contact">
-          <h2 className="serif">{shop.name}</h2>
-          {shop.address && <p className="contact__row"><IconPin /> {shop.address}</p>}
-          {hoursText && <p className="muted small">{hoursText}</p>}
-          <div className="contact__links">
-            {shop.whatsapp && <a className="pill-link" href={whatsappLink(shop.whatsapp)} target="_blank" rel="noopener noreferrer"><IconWhats /> WhatsApp</a>}
-            {shop.instagram && <a className="pill-link" href={`https://instagram.com/${shop.instagram}`} target="_blank" rel="noopener noreferrer">@{shop.instagram}</a>}
-          </div>
-        </section>
-      )}
 
       <Press variant="ghost" className="logout" onClick={() => supabase.auth.signOut()}>Sair da conta</Press>
     </div>

@@ -9,3 +9,6 @@ export const IconCheck = () => (<svg {...p} strokeWidth={2.2}><path d="m5 12.5 4
 export const IconWhats = () => (<svg {...p}><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z" /><path d="M9 9.5c.3 2 2.5 4.3 4.6 4.8l1.2-1.1 1.7.9c-.4 1.1-1.3 1.6-2.3 1.5-3-.4-6-3.4-6.3-6.4 0-1 .5-1.9 1.5-2.3l.9 1.7z" /></svg>)
 export const IconPin = () => (<svg {...p}><path d="M12 21s-6.5-6.2-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21z" /><circle cx="12" cy="9.8" r="2.3" /></svg>)
 export const IconSliders = () => (<svg {...p}><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></svg>)
+export const IconShop = () => (<svg {...p}><path d="M4 9.5 5.5 4h13L20 9.5" /><path d="M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0" /><path d="M5.5 12v8h13v-8M10 20v-4.5h4V20" /></svg>)
+export const IconRoute = () => (<svg {...p}><circle cx="6" cy="18" r="2.2" /><path d="M8.2 18H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.8" /><path d="m15.5 2 2.2 2-2.2 2" /></svg>)
+export const IconInsta = () => (<svg {...p}><rect x="3.5" y="3.5" width="17" height="17" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.2" cy="6.8" r=".6" fill="currentColor" /></svg>)

@@ -151,7 +151,18 @@ begin
     (select d::date from generate_series(current_date + 1, current_date + 8, '1 day') d where extract(dow from d) = 1 limit 1), v_svc);
   assert v_n = 0, 'segunda fechada';
 
-  update public.shop_settings set whatsapp = '+5511900000000';
+  update public.shop_settings set whatsapp = '+5511900000000', about = 'Texto';
+  assert (select about from public.shop_settings) = 'Texto', 'barbeiro edita o sobre';
 end $$;
 
 \echo 'TODOS OS TESTES PASSARAM'
+
+-- cliente não edita dados da barbearia
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+do $$ begin
+  update public.shop_settings set about = 'hack';
+  assert (select about from public.shop_settings) = 'Texto', 'cliente não edita o sobre';
+end $$;
+\echo 'TESTES INSTITUCIONAIS PASSARAM'
